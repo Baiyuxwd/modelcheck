@@ -1,0 +1,14 @@
+{
+  "name": "Xiaomi SU7 Max · 外观概念模型 v2（交付验收示例）",
+  "dxf_units": 4,
+  "layer_prefix": "SU7_",
+  "bbox_tol": 0.5,
+  "targets": [
+    {"label": "车长 L", "metric": "bbox.size.x", "expected": 4997.0, "tol": 0.5},
+    {"label": "总高 H", "metric": "bbox.size.z", "expected": 1440.0, "tol": 0.5},
+    {"label": "含后视镜总宽", "metric": "bbox.size.y", "expected": 2154.99, "tol": 0.5},
+    {"label": "三角面数", "metric": "triangles", "expected": 64481, "tol": 0},
+    {"label": "OBJ 材质数", "metric": "materials", "expected": 36, "tol": 0},
+    {"label": "退化面 (< 1e-9 mm²)", "metric": "degenerate_faces", "expected": 0, "tol": 0}
+  ]
+}

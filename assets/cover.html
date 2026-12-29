@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    background: #0b1220;
+    color: #e8eef7;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(600px 400px at 88% 18%, rgba(34,197,94,.16), transparent 70%),
+      radial-gradient(700px 500px at 0% 100%, rgba(56,189,248,.10), transparent 70%);
+  }
+  .top { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: .08em; color: #fff; }
+  .brand span { color: #34d399; }
+  .tag { font-size: 15px; color: #94a3b8; letter-spacing: .14em; }
+  .main { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 48px; }
+  .left { max-width: 640px; }
+  h1 { font-size: 58px; line-height: 1.16; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #34d399; }
+  .sub { margin-top: 22px; font-size: 22px; line-height: 1.5; color: #cbd5e1; }
+  .chips { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-size: 15px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(148,163,184,.32);
+          background: rgba(15,23,42,.55); color: #dbeafe; }
+  .chip.p { border-color: rgba(52,211,153,.5); color: #a7f3d0; }
+  .cmd { margin-top: 30px; display: inline-flex; align-items: center; gap: 14px;
+         background: #060b14; border: 1px solid rgba(148,163,184,.25); border-radius: 12px;
+         padding: 14px 20px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 17px; color: #93c5fd; }
+  .cmd b { color: #34d399; font-weight: 600; }
+  .cmd i { color: #64748b; font-style: normal; }
+  .card { width: 400px; background: #f8fafc; color: #0f172a; border-radius: 16px; padding: 22px 24px;
+          box-shadow: 0 24px 60px rgba(0,0,0,.45); transform: rotate(1.6deg); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card-head strong { font-size: 15px; letter-spacing: .04em; color: #334155; }
+  .pass { background: #16a34a; color: #fff; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0;
+         border-top: 1px solid #e2e8f0; font-size: 15px; color: #334155; }
+  .row small { color: #64748b; font-size: 13px; display: block; margin-top: 2px; }
+  .ok { color: #15803d; font-weight: 700; font-size: 13px; }
+  .warn { color: #b45309; font-weight: 700; font-size: 13px; }
+  .foot { position: relative; display: flex; justify-content: space-between; align-items: center;
+          font-size: 16px; color: #94a3b8; }
+  .foot b { color: #e2e8f0; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">MODEL<span>CHECK</span></div>
+    <div class="tag">OBJ / STL / DXF · DELIVERY QA</div>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <h1>交付前，<br>先给模型<em>做个体检</em>。</h1>
+      <div class="sub">一条命令生成可直接发给客户的验收报告：<br>面数、退化面、包围盒、规格、单位、材质图层。</div>
+      <div class="chips">
+        <div class="chip">9 项基础检查</div>
+        <div class="chip p">Pro：批量 + PDF + 贴图 / 法线 / 流形 / UV</div>
+        <div class="chip">零依赖 · 本地运行</div>
+      </div>
+      <div class="cmd"><b>$</b> python modelcheck.py ./export --spec spec.json <i># 约 1 秒</i></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <strong>XIAOMI SU7 MAX · 验收报告</strong>
+        <span class="pass">通过</span>
+      </div>
+      <div class="row"><span>三角面数一致<small>64,481 faces · 3 formats</small></span><span class="ok">通过</span></div>
+      <div class="row"><span>退化面 / 微面<small>0 / 0</small></span><span class="ok">通过</span></div>
+      <div class="row"><span>包围盒一致性<small>4997 × 2154.99 × 1440 mm</small></span><span class="ok">通过</span></div>
+      <div class="row"><span>规格目标<small>5 targets in tolerance</small></span><span class="ok">通过</span></div>
+      <div class="row"><span>DXF 单位 / 实体<small>Millimeters · 3DFACE</small></span><span class="ok">通过</span></div>
+      <div class="row"><span>材质 / 图层对齐<small>36 materials ↔ 36 layers</small></span><span class="ok">通过</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><b>模型不出本机</b> · 不上传 · 可离线打开 · 可直接打印 PDF</div>
+    <div>免费版 v0.1 · Pro v1.0</div>
+  </div>
+</body>
+</html>

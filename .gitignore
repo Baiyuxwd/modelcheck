@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ModelCheck outputs (client reports should not be committed)
+modelcheck-report/
+
+# Pro source + internal business / launch docs — kept out of the public repo.
+# (See PUBLISH.md §1.6 if you want to track Pro in a PRIVATE repo instead.)
+pro/
+PRICING.md
+PUBLISH.md
+
+# Local build artifacts (dist/ is produced on demand by tools/package.py)
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

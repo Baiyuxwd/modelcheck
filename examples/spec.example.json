@@ -1,0 +1,15 @@
+{
+  "name": "项目名 · 交付验收",
+  "dxf_units": 4,
+  "layer_prefix": "",
+  "bbox_tol": 0.5,
+  "eps": 1e-9,
+  "tiny_eps": 1e-4,
+  "targets": [
+    {"label": "长度 X", "metric": "bbox.size.x", "expected": 100.0, "tol": 0.5},
+    {"label": "宽度 Y", "metric": "bbox.size.y", "expected": 60.0, "tol": 0.5},
+    {"label": "高度 Z", "metric": "bbox.size.z", "expected": 40.0, "tol": 0.5},
+    {"label": "三角面数", "metric": "triangles", "expected": 12000, "tol": 0},
+    {"label": "退化面", "metric": "degenerate_faces", "expected": 0, "tol": 0}
+  ]
+}
