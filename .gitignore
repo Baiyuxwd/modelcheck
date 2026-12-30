@@ -16,6 +16,8 @@ PUBLISH.md
 
 # Local build artifacts (dist/ is produced on demand by tools/package.py)
 dist/
+build/
+.mc-tmp/
 
 # Local launch / marketing assets (posters, copy drafts etc.)
 marketing/

@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to rebuild and upload assets to (for example v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modelcheck-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish free edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release tag and version
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Release tag: $TAG (version $VERSION)"
+
+      - name: Check tag matches modelcheck.py version
+        env:
+          WANT: ${{ steps.meta.outputs.version }}
+        run: |
+          ACTUAL="$(python modelcheck.py --version | awk '{print $2}')"
+          echo "modelcheck.py version: $ACTUAL; tag version: $WANT"
+          if [ "$ACTUAL" != "$WANT" ]; then
+            echo "::error::Tag version $WANT does not match modelcheck.py version $ACTUAL"
+            exit 1
+          fi
+
+      - name: Run QA pipeline and build release assets
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python tools/run_pipeline.py \
+            --out build \
+            --release \
+            --version "$VERSION" \
+            --dist dist
+
+      - name: Verify release assets
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          ls -lh
+
+      - name: Publish GitHub Release (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ZIP="dist/modelcheck-free-v${VERSION}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" dist/SHA256SUMS.txt --clobber
+            echo "Updated assets on existing release $TAG"
+          else
+            gh release create "$TAG" "$ZIP" dist/SHA256SUMS.txt \
+              --title "ModelCheck $TAG" \
+              --generate-notes \
+              --verify-tag
+          fi

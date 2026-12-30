@@ -2,6 +2,9 @@
 
 **3D 交付物一键验收：OBJ / STL / DXF 跨格式一致性检查 + 规格比对 + HTML 验收报告。**
 
+[![ModelCheck QA](https://github.com/Baiyuxwd/modelcheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Baiyuxwd/modelcheck/actions/workflows/ci.yml)
+[![Release](https://github.com/Baiyuxwd/modelcheck/actions/workflows/release.yml/badge.svg)](https://github.com/Baiyuxwd/modelcheck/actions/workflows/release.yml)
+
 导出完模型，先跑 ModelCheck——30 秒生成一份可以直接发给客户或同事的验收报告。
 
 ![ModelCheck 报告预览](examples/su7/report_preview.png)
@@ -93,6 +96,41 @@ HTML 报告: .../examples/su7/report.html
 | `--version` | 显示版本号 |
 
 **退出码**：`0` 全部通过（含仅有"提醒"的情况）；`1` 有任意一项"未通过"。可以直接接进 CI / 批处理脚本，验收不通过就阻断发布。
+
+## GitHub Actions 流水线（CI/CD）
+
+仓库内置两条 GitHub Actions 工作流，把 ModelCheck、GitHub 官方 Actions（`actions/checkout`、`actions/setup-python`、`actions/upload-artifact`、`actions/github-script`）和 runner 预装的 `gh` CLI 串成一条可追溯的流水线，不依赖任何第三方 Action：
+
+| 工作流 | 触发条件 | 流水线步骤 |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | push 到 `main`、PR、手动 `workflow_dispatch` | 检出代码 → Python 3.12 → 用 `examples/demo-cube` 跑 9 项验收 → 运行回归测试 → 摘要写入 Job Summary → 上传 HTML / JSON / Markdown 制品 → PR 中创建或原位更新一条验收评论（按 `<!-- modelcheck-qa -->` 标记去重） |
+| [`release.yml`](.github/workflows/release.yml) | 推送 `v*` 标签、手动指定已有标签 | 校验标签与 `modelcheck.py` 版本一致 → 重跑完整 QA → 构建 `modelcheck-free-v<version>.zip` 与 `SHA256SUMS.txt` → `gh release create`，标签已有 Release 时改用 `gh release upload --clobber` 幂等覆盖 |
+
+本地一条命令跑同一条流水线（无需安装任何依赖）：
+
+```bash
+python tools/run_pipeline.py                              # 验收 demo + 回归测试 + build/summary.md
+python tools/run_pipeline.py --release --version 0.1.0 --dist dist   # 额外产出免费版 zip + SHA256SUMS.txt
+```
+
+产物：`build/report.html`、`build/report.json`、`build/summary.md`（GitHub Actions 中对应 `modelcheck-qa-report` 制品）；验收不通过时 `modelcheck.py` 以退出码 `1` 结束，GitHub Actions 的后续普通步骤会被跳过，Job 标红，`if: always()` 的摘要、制品和 PR 评论仍会执行，方便定位问题。
+
+`examples/demo-cube/` 是 `tools/make_demo_fixture.py` 生成的确定性样例（100 × 60 × 40 mm 立方体，OBJ+MTL / 二进制 STL / ASCII DXF，12 个三角面），避免在 CI 里存放真实车型大文件。想在自己的仓库接入 ModelCheck，只需要在 `setup-python` 之后加三步：
+
+```yaml
+- uses: actions/checkout@v4
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.12"
+- run: python modelcheck.py models/my-model --out build/report.html --json build/report.json
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: modelcheck-report
+    path: build/
+```
+
+维护命令：`python tools/make_demo_fixture.py examples/demo-cube` 重新生成样例；`python tools/test_pipeline.py` 跑回归（正例 9/9、错误规格必须退出码 1、摘要、免费版打包、工作流结构）；`python tools/package.py --free-only --version 0.1.0 --out-dir dist` 只打免费版 zip（公开 CI 没有 `pro/` 源码时用）。
 
 ## Pro 版（商业版）：批量验收 + 扩展规则 + PDF + Max 脚本
 
@@ -196,15 +234,23 @@ modelcheck/
 ├── modelcheck.py              # 主程序（单文件，零依赖）
 ├── README.md
 ├── LICENSE                    # 免费版 MIT 许可
+├── .github/workflows/
+│   ├── ci.yml                 # QA：验收 → 测试 → 摘要/制品 → PR 评论
+│   └── release.yml            # 发布：校验版本 → 打 zip/校验和 → GitHub Release
 ├── assets/                    # 项目封面图（cover_1280x720.png）与源文件
 ├── examples/
 │   ├── spec.example.json      # 通用规格模板
+│   ├── demo-cube/             # CI 用的确定性立方体样例（OBJ/STL/DXF + spec）
 │   └── su7/                   # 用 SU7 概念模型跑出的示例
 │       ├── spec.json
 │       ├── report.html
 │       ├── report.json
 │       └── report_preview.png
 └── tools/
+    ├── make_demo_fixture.py   # 生成 examples/demo-cube
+    ├── run_pipeline.py        # 本地一条命令跑完整流水线
+    ├── ci_summary.py          # JSON 报告 → Markdown 摘要 / PR 评论
+    ├── test_pipeline.py       # 流水线回归测试
     └── package.py             # 重新打发布用压缩包
 ```
 

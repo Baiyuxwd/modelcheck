@@ -1,0 +1,14 @@
+{
+  "name": "Demo Cube · CI 验收样例",
+  "dxf_units": 4,
+  "layer_prefix": "DEMO_",
+  "bbox_tol": 0.5,
+  "targets": [
+    {"label": "长度 X (mm)", "metric": "bbox.size.x", "expected": 100.0, "tol": 0.5},
+    {"label": "宽度 Y (mm)", "metric": "bbox.size.y", "expected": 60.0, "tol": 0.5},
+    {"label": "高度 Z (mm)", "metric": "bbox.size.z", "expected": 40.0, "tol": 0.5},
+    {"label": "三角面数", "metric": "triangles", "expected": 12, "tol": 0},
+    {"label": "OBJ 材质数", "metric": "materials", "expected": 1, "tol": 0},
+    {"label": "退化面", "metric": "degenerate_faces", "expected": 0, "tol": 0}
+  ]
+}
