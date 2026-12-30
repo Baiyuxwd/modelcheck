@@ -17,6 +17,9 @@ PUBLISH.md
 # Local build artifacts (dist/ is produced on demand by tools/package.py)
 dist/
 
+# Local launch / marketing assets (posters, copy drafts etc.)
+marketing/
+
 # OS / editor
 .DS_Store
 Thumbs.db
